@@ -676,12 +676,15 @@ class PythonCompiledFile(Parser):
         3664: ("Python 3.15a8", VERSION(3, 15)),
         3665: ("Python 3.15a8", VERSION(3, 15)),
         3666: ("Python 3.15b1", VERSION(3, 15)),
+
+        # Python 3.16
         3700: ("Python 3.16a0", VERSION(3, 16)),
         3701: ("Python 3.16a0", VERSION(3, 16)),
         3702: ("Python 3.16a1", VERSION(3, 16)),
         3703: ("Python 3.16a1", VERSION(3, 16)),
         3704: ("Python 3.16a1", VERSION(3, 16)),
         3705: ("Python 3.16a1", VERSION(3, 16)),
+        3706: ("Python 3.16a1", VERSION(3, 16)),
     }
 
     # Dictionnary which associate the pyc signature (4-byte long string)
