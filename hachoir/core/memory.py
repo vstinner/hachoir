@@ -48,14 +48,14 @@ def clearCaches():
 
 try:
     # ---- 'resource' implementation -----------------------------------
-    from resource import getpagesize, getrlimit, setrlimit, RLIMIT_AS
+    from resource import getpagesize, getrlimit, setrlimit, RLIMIT_AS, RLIM_INFINITY
 
     PAGE_SIZE = getpagesize()
 
     def getMemoryLimit():  # noqa: F811
         try:
             limit = getrlimit(RLIMIT_AS)[0]
-            if 0 < limit:
+            if limit != RLIM_INFINITY and 0 < limit:
                 limit *= PAGE_SIZE
             return limit
         except ValueError:
@@ -63,9 +63,9 @@ try:
 
     def setMemoryLimit(max_mem):  # noqa: F811
         if max_mem is None:
-            max_mem = -1
+            max_mem = RLIM_INFINITY
         try:
-            setrlimit(RLIMIT_AS, (max_mem, -1))
+            setrlimit(RLIMIT_AS, (max_mem, RLIM_INFINITY))
             return True
         except ValueError:
             return False
