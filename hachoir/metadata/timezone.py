@@ -19,11 +19,15 @@ class TimezoneUTC(tzinfo):
 
 
 class Timezone(TimezoneUTC):
-    """Fixed offset in hour from UTC."""
+    """Fixed offset from UTC, in hours and minutes."""
 
-    def __init__(self, offset):
-        self._offset = timedelta(minutes=offset * 60)
-        self._name = "%+03u00" % offset
+    def __init__(self, hours, minutes=0):
+        total_minutes = hours * 60 + minutes
+        self._offset = timedelta(minutes=total_minutes)
+        sign = "+" if total_minutes >= 0 else "-"
+        total_minutes = abs(total_minutes)
+        self._name = "%s%02u%02u" % (
+            sign, total_minutes // 60, total_minutes % 60)
 
     def utcoffset(self, dt):
         return self._offset
@@ -39,8 +43,8 @@ class Timezone(TimezoneUTC):
 UTC = TimezoneUTC()
 
 
-def createTimezone(offset):
-    if offset:
-        return Timezone(offset)
+def createTimezone(hours, minutes=0):
+    if hours or minutes:
+        return Timezone(hours, minutes)
     else:
         return UTC

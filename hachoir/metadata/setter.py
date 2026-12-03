@@ -21,7 +21,9 @@ DATETIME_REGEX2 = re.compile("^([01]?[0-9])~([0-9]{2})~([0-9]{4})"
                              "~([0-9]{1,2})~([0-9]{2})~([0-9]{1,2})$")
 
 # Timezone regex: "(...) +0200"
-TIMEZONE_REGEX = re.compile("^(.*)~([+-][0-9]{2})00$")
+TIMEZONE_REGEX = re.compile(
+    r"^(?P<datetime>.*\d{2}:\d{2}(?::\d{2})?)\s*"
+    r"(?P<sign>[+-])(?P<hours>[0-9]{2}):?(?P<minutes>[0-9]{2})?$")
 
 # Timestmap: 'February 2007'
 MONTH_YEAR = "%B~%Y"
@@ -53,7 +55,17 @@ def parseDatetime(value):
     >>> parseDatetime('Thu, 19 Jul 2007 09:03:57 +0200')
     datetime.datetime(2007, 7, 19, 9, 3, 57, tzinfo=<Timezone delta=2:00:00, name='+0200'>)
     """
-    value = NORMALIZE_REGEX.sub("~", value.strip())
+    value = value.strip()
+    match = TIMEZONE_REGEX.match(value)
+    if match:
+        value = match.group("datetime")
+        sign = -1 if match.group("sign") == "-" else 1
+        hours = int(match.group("hours"))
+        minutes = int(match.group("minutes") or 0)
+        delta = createTimezone(sign * hours, sign * minutes)
+    else:
+        delta = None
+    value = NORMALIZE_REGEX.sub("~", value)
     regs = YEAR_REGEX1.match(value)
     if regs:
         try:
@@ -96,23 +108,15 @@ def parseDatetime(value):
             pass
     current_locale = setlocale(LC_ALL, "C")
     try:
-        match = TIMEZONE_REGEX.match(value)
-        if match:
-            without_timezone = match.group(1)
-            delta = int(match.group(2))
-            delta = createTimezone(delta)
-        else:
-            without_timezone = value
-            delta = None
         try:
-            timestamp = strptime(without_timezone, ISO_TIMESTAMP)
+            timestamp = strptime(value, ISO_TIMESTAMP)
             arguments = list(timestamp[0:6]) + [0, delta]
             return datetime(*arguments)
         except ValueError:
             pass
 
         try:
-            timestamp = strptime(without_timezone, RIFF_TIMESTAMP)
+            timestamp = strptime(value, RIFF_TIMESTAMP)
             arguments = list(timestamp[0:6]) + [0, delta]
             return datetime(*arguments)
         except ValueError:

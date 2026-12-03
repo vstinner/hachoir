@@ -6,6 +6,7 @@ Test hachoir-metadata using the testcase.
 from hachoir.parser import createParser
 from hachoir.core.language import Language
 from hachoir.metadata import extractMetadata
+from hachoir.metadata.setter import parseDatetime
 from hachoir.metadata.timezone import createTimezone
 from hachoir.test import setup_tests
 from datetime import date, timedelta, datetime
@@ -546,6 +547,33 @@ class TestMetadataCommandLine(unittest.TestCase):
 - Comment: JPEG quality: 90%
 - MIME type: image/jpeg
 - Endianness: Big endian""")
+
+
+class TestParseDatetime(unittest.TestCase):
+    """Tests for parsing timezone offsets from metadata strings."""
+
+    def test_whole_hour_offset(self):
+        date_time = parseDatetime("Thu, 19 Jul 2007 09:03:57 +0200")
+        self.assertEqual(date_time.utcoffset(), timedelta(hours=2))
+
+    def test_offset_with_minutes(self):
+        date_time = parseDatetime("Thu, 19 Jul 2007 09:03:57 +0530")
+        self.assertEqual(date_time.utcoffset(), timedelta(hours=5, minutes=30))
+
+    def test_negative_offset_with_minutes(self):
+        date_time = parseDatetime("Thu, 19 Jul 2007 09:03:57 -0330")
+        self.assertEqual(date_time.utcoffset(), -timedelta(hours=3, minutes=30))
+
+    def test_offset_with_colon(self):
+        date_time = parseDatetime("Thu, 19 Jul 2007 09:03:57 -03:30")
+        self.assertEqual(date_time.utcoffset(), -timedelta(hours=3, minutes=30))
+
+    def test_naive_datetime_is_unchanged(self):
+        date_time = parseDatetime("2004-01-02 18:10:45")
+        self.assertIsNone(date_time.utcoffset())
+
+    def test_month_year_with_hyphen(self):
+        self.assertEqual(parseDatetime("July-2007"), date(2007, 7, 1))
 
 
 if __name__ == "__main__":
