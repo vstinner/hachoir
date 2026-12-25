@@ -10,6 +10,9 @@
 # List of codecs with no compression (compression rate=1.0)
 UNCOMPRESSED_AUDIO = {1, 3, 6}
 
+# The real codec is stored in the sub-format of the extended format
+WAVE_FORMAT_EXTENSIBLE = 0xFFFE
+
 audio_codec_name = {
     0x0000: 'Microsoft Unknown Wave Format',
     0x0001: 'Microsoft Pulse Code Modulation (PCM)',
@@ -123,6 +126,7 @@ audio_codec_name = {
     0x2000: 'AC3',
     0x7A21: 'GSM-AMR (CBR, no SID)',
     0x7A22: 'GSM-AMR (VBR, including SID)',
+    WAVE_FORMAT_EXTENSIBLE: 'WAVE_FORMAT_EXTENSIBLE',
     0xFFFF: 'Development codec'
 }
 

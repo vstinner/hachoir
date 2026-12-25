@@ -95,6 +95,13 @@ class TestParsers(unittest.TestCase):
         self.checkValue(parser, "/info/producer/text", "Sound Forge 4.5")
         self.checkValue(parser, "/format/sample_per_sec", 22050)
 
+    def test_wav_extensible(self):
+        parser = self.parse("sine_24bit.wav")
+        self.checkDisplay(parser, "/format/codec", "WAVE_FORMAT_EXTENSIBLE")
+        self.checkValue(parser, "/format/valid_bit_per_sample", 24)
+        self.checkValue(parser, "/format/channel_mask", 3)
+        self.checkValue(parser, "/format/sub_codec", 1)
+
     def test_mbr(self):
         parser = self.parse("mbr_linux_and_ext")
         self.checkValue(parser, "/mbr/header[1]/size", 65545200)

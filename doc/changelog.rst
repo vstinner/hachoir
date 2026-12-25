@@ -10,6 +10,8 @@ hachoir 3.4.1
   and the deprecated ``urwid.curses_display`` module path.
 * Fix hachoir.core.memory on Python 3.15: replace ``-1`` with
   ``resource.RLIM_INFINITY``.
+* WAV: Parse ``WAVE_FORMAT_EXTENSIBLE``. The metadata of 24-bit, 32-bit and
+  multichannel files now have the duration, the bit rate and the codec.
 
 hachoir 3.4.0 (2026-09-13)
 ==========================
