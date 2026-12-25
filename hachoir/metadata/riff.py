@@ -60,12 +60,14 @@ class RiffMetadata(MultipleMetadata):
         self.bits_per_sample = format["bit_per_sample"].value
         self.sample_rate = format["sample_per_sec"].value
 
-        self.compression = format["codec"].display
+        # WAVE_FORMAT_EXTENSIBLE: the real codec is in the sub-format
+        codec = format["sub_codec"] if "sub_codec" in format else format["codec"]
+        self.compression = codec.display
         if ("nb_sample/nb_sample" in wav
                 and 0 < format["sample_per_sec"].value):
             self.duration = timedelta(seconds=float(
                 wav["nb_sample/nb_sample"].value) / format["sample_per_sec"].value)
-        if format["codec"].value in UNCOMPRESSED_AUDIO:
+        if codec.value in UNCOMPRESSED_AUDIO:
             # Codec with fixed bit rate
             self.bit_rate = format[
                 "nb_channel"].value * format["bit_per_sample"].value * format["sample_per_sec"].value

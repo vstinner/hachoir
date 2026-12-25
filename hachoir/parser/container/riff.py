@@ -35,8 +35,9 @@ from hachoir.field import (FieldSet, ParserError,
                            SubFile)
 from hachoir.core.tools import alignValue, humanDuration
 from hachoir.core.endian import LITTLE_ENDIAN
-from hachoir.core.text_handler import filesizeHandler, textHandler
-from hachoir.parser.video.fourcc import audio_codec_name, video_fourcc_name
+from hachoir.core.text_handler import filesizeHandler, hexadecimal, textHandler
+from hachoir.parser.video.fourcc import (audio_codec_name, video_fourcc_name,
+                                         WAVE_FORMAT_EXTENSIBLE)
 from hachoir.parser.image.ico import IcoFile
 from datetime import timedelta
 
@@ -163,7 +164,7 @@ def parseCDDA(self):
 
 def parseWAVFormat(self):
     size = self["size"].value
-    if size not in (16, 18):
+    if size not in (16, 18, 40):
         self.warning("Format with size of %s bytes is not supported!" % size)
     yield Enum(UInt16(self, "codec", "Audio codec"), audio_codec_name)
     yield UInt16(self, "nb_channel", "Number of audio channel")
@@ -171,6 +172,13 @@ def parseWAVFormat(self):
     yield UInt32(self, "byte_per_sec", "Average byte per second")
     yield UInt16(self, "block_align", "Block align")
     yield UInt16(self, "bit_per_sample", "Bits per sample")
+    if size >= 40 and self["codec"].value == WAVE_FORMAT_EXTENSIBLE:
+        yield UInt16(self, "ext_size", "Size of the extension (22 bytes)")
+        yield UInt16(self, "valid_bit_per_sample", "Valid bits per sample")
+        yield textHandler(UInt32(self, "channel_mask", "Speaker positions"), hexadecimal)
+        # The sub-format is a GUID starting with the codec number
+        yield Enum(UInt16(self, "sub_codec", "Audio codec (sub-format)"), audio_codec_name)
+        yield RawBytes(self, "sub_format", 14, "Rest of the sub-format GUID")
 
 
 def parseWAVFact(self):

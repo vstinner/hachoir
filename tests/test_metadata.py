@@ -157,6 +157,16 @@ class TestMetadata(unittest.TestCase):
         self.check_attr(metadata, "bit_rate", 705600)
         self.check_attr(metadata, "sample_rate", 22050)
 
+    def test_wav_extensible(self):
+        # 24-bit PCM, WAVE_FORMAT_EXTENSIBLE
+        metadata = self.extract("sine_24bit.wav")
+        self.assertEqual(metadata.get("compression"), "Microsoft Pulse Code Modulation (PCM)")
+        self.assertEqual(metadata.get("duration"), timedelta(milliseconds=10))
+        self.assertEqual(metadata.get("bit_rate"), 2304000)
+        self.assertEqual(metadata.get("sample_rate"), 48000)
+        self.assertEqual(metadata.get("bits_per_sample"), 24)
+        self.assertEqual(metadata.get("nb_channel"), 2)
+
     def test_gzip(self):
         metadata = self.extract("test.txt.gz")
         self.check_attr(metadata, "file_size", 99)
